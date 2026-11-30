@@ -8,35 +8,101 @@ BASE_DIR = Path(__file__).parent.parent
 IN_DIR = BASE_DIR / "in"
 OUT_DIR = BASE_DIR / "out"
 
-# Création du dossier out s'il n'existe pas
-OUT_DIR.mkdir(exist_ok=True)
+from PIL import Image
+import os
 
-# Charger la planche
-sheet = Image.open(IN_DIR / "Matiere_premiere.png")
+# =====================================================
+# CONFIG
+# =====================================================
 
-# Taille d'une tuile
-tile_size = 512
+ATLAS_PATH = IN_DIR / "road.jpg"
 
-# Dossier de sortie
-output_dir = OUT_DIR / "matiere_premiere"
-os.makedirs(output_dir, exist_ok=True)
+CELL_SIZE = 256
 
-# Découpage
-tile_id = 1
+OUTPUT_DIR = OUT_DIR / "road"
 
-for y in range(2):
-    for x in range(2):
-        left = x * tile_size
-        upper = y * tile_size
-        right = left + tile_size
-        lower = upper + tile_size
+# =====================================================
+# NOMS DES OBJETS
+# =====================================================
 
-        tile = sheet.crop((left, upper, right, lower))
+objects = [
+    "small_oak_tree",
+    "medium_oak_tree",
+    "pine_tree",
+    "dead_tree",
 
-        filename = f"tile_{tile_id:02d}.png"
-        tile.save(os.path.join(output_dir, filename))
+    "flower_patch",
+    "berry_bush",
+    "small_bush",
+    "decorative_shrub",
 
-        print(f"Créé : {filename}")
-        tile_id += 1
+    "tree_stump",
+    "fallen_log",
+    "rock_cluster",
+    "small_ruins",
 
-print("Découpage terminé !")
+    "wild_grass_patch",
+    "flowering_bush",
+    "large_decorative_stone",
+    "ancient_tree"
+]
+
+seasons = [
+    "spring",
+    "summer",
+    "autumn",
+    "winter"
+]
+
+# =====================================================
+# DOSSIER DE SORTIE
+# =====================================================
+
+os.makedirs(
+    OUTPUT_DIR,
+    exist_ok=True
+)
+
+atlas = Image.open(ATLAS_PATH)
+
+# =====================================================
+# DECOUPAGE
+# =====================================================
+
+for row in range(4):
+
+    for col in range(4):
+
+        left = col * CELL_SIZE
+        top = row * CELL_SIZE
+
+        tile = atlas.crop(
+            (
+                left,
+                top,
+                left + CELL_SIZE,
+                top + CELL_SIZE
+            )
+        )
+
+        asset_index = row * 2 + (col // 4)
+
+        season_index = col % 4
+
+        object_name = objects[asset_index]
+        season_name = seasons[season_index]
+
+        filename = (
+            f"{object_name}_{season_name}.png"
+        )
+
+        tile.save(
+            os.path.join(
+                OUTPUT_DIR,
+                filename
+            )
+        )
+
+        print(filename)
+
+print("Découpage terminé.")
